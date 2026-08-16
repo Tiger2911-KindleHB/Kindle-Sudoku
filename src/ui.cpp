@@ -710,8 +710,19 @@ void SudokuApp::draw_board(cairo_t* cr, int width, int height) {
                     cairo_stroke(cr);
                 }
             } else if (state_.pencils[idx] != 0) {
-                Rect pencil_rect{cell_rect.x + cell * 0.52, cell_rect.y + cell * 0.06, cell * 0.42, cell * 0.34};
-                draw_text(cr, digit_label(state_.pencils[idx]), pencil_rect, cell * 0.25, false, 0.42, PANGO_ALIGN_RIGHT);
+                const int box_rows = state_.spec.box_rows;
+                const int box_cols = state_.spec.box_cols;
+                const double sub_w = cell / box_cols;
+                const double sub_h = cell / box_rows;
+                const double mark_size = std::min(sub_w, sub_h) * 0.62;
+                for (int mark = 1; mark <= state_.spec.size; ++mark) {
+                    if (!state_.has_pencil_mark(idx, mark)) continue;
+                    const int pos = mark - 1;
+                    const int grid_row = pos / box_cols;
+                    const int grid_col = pos % box_cols;
+                    Rect mark_rect{cell_rect.x + grid_col * sub_w, cell_rect.y + grid_row * sub_h, sub_w, sub_h};
+                    draw_text(cr, digit_label(mark), mark_rect, mark_size, false, 0.42);
+                }
             }
         }
     }
@@ -1163,7 +1174,7 @@ void SudokuApp::handle_board_tap(double x, double y) {
     }
 
     if (state_.mode == EntryMode::Pencil) {
-        state_.pencils[idx] = state_.selected_number;
+        state_.toggle_pencil_mark(idx, state_.selected_number);
         state_.highlight_number = 0;
     } else {
         state_.entries[idx] = state_.selected_number;

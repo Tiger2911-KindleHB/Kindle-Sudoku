@@ -42,6 +42,32 @@ bool decode_values(const std::string& text, int expected_size, int max_value, st
     return true;
 }
 
+std::string encode_pencil_masks(const std::vector<int>& values) {
+    std::string out;
+    out.reserve(values.size() * 3);
+    char buf[4];
+    for (int value : values) {
+        std::snprintf(buf, sizeof(buf), "%03x", value & 0xFFF);
+        out += buf;
+    }
+    return out;
+}
+
+bool decode_pencil_masks(const std::string& text, int expected_size, std::vector<int>& values) {
+    if (static_cast<int>(text.size()) != expected_size * 3) return false;
+    values.assign(expected_size, 0);
+    for (int i = 0; i < expected_size; ++i) {
+        char digits[4] = {text[i * 3], text[i * 3 + 1], text[i * 3 + 2], '\0'};
+        for (char ch : digits) {
+            if (ch == '\0') continue;
+            const bool is_hex = (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f');
+            if (!is_hex) return false;
+        }
+        values[i] = static_cast<int>(std::strtol(digits, nullptr, 16));
+    }
+    return true;
+}
+
 void mkdir_parent_best_effort(const std::string& path) {
     const std::string::size_type slash = path.find_last_of('/');
     if (slash == std::string::npos) return;
@@ -92,6 +118,16 @@ bool GameState::is_correct_visible_value(int index) const {
     if (index < 0 || index >= cell_count()) return false;
     const int value = visible_value(index);
     return value != 0 && value == solution[index];
+}
+
+bool GameState::has_pencil_mark(int index, int number) const {
+    if (index < 0 || index >= cell_count() || number < 1 || number > spec.size) return false;
+    return (pencils[index] & (1 << (number - 1))) != 0;
+}
+
+void GameState::toggle_pencil_mark(int index, int number) {
+    if (index < 0 || index >= cell_count() || number < 1 || number > spec.size) return;
+    pencils[index] ^= (1 << (number - 1));
 }
 
 void GameState::refresh_incorrect_flags() {
@@ -150,7 +186,7 @@ bool SaveManager::load(GameState& state) {
         kv[line.substr(0, eq)] = line.substr(eq + 1);
     }
 
-    if (kv["version"] != "1") return false;
+    if (kv["version"] != "2") return false;
     const int size = std::atoi(kv["size"].c_str());
     SizeSpec spec;
     try {
@@ -168,7 +204,7 @@ bool SaveManager::load(GameState& state) {
     if (!decode_values(kv["solution"], cells, spec.size, solution)) return false;
     if (!decode_values(kv["givens"], cells, spec.size, givens)) return false;
     if (!decode_values(kv["entries"], cells, spec.size, entries)) return false;
-    if (!decode_values(kv["pencils"], cells, spec.size, pencils)) return false;
+    if (!decode_pencil_masks(kv["pencils"], cells, pencils)) return false;
 
     state.spec = spec;
     state.difficulty = difficulty_from_string(kv["difficulty"]);
@@ -196,7 +232,7 @@ bool SaveManager::save(GameState state) {
     std::ofstream out(tmp.c_str(), std::ios::trunc);
     if (!out) return false;
 
-    out << "version=1\n";
+    out << "version=2\n";
     out << "size=" << state.spec.size << "\n";
     out << "difficulty=" << difficulty_to_string(state.difficulty) << "\n";
     out << "elapsed_seconds=" << state.elapsed_seconds << "\n";
@@ -205,7 +241,7 @@ bool SaveManager::save(GameState state) {
     out << "solution=" << encode_values(state.solution) << "\n";
     out << "givens=" << encode_values(state.givens) << "\n";
     out << "entries=" << encode_values(state.entries) << "\n";
-    out << "pencils=" << encode_values(state.pencils) << "\n";
+    out << "pencils=" << encode_pencil_masks(state.pencils) << "\n";
     out.close();
 
     if (!out) return false;

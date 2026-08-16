@@ -27,8 +27,12 @@ Use this after installing the KUAL artifact on the Kindle.
 - Confirm the number remains selected and Normal mode remains active.
 - Select **Pencil**.
 - Select a number.
-- Tap empty cells.
-- Confirm the pencil mark appears in the upper-right and the mode remains active.
+- Tap an empty cell.
+- Confirm the mark appears in its grid slot and the mode remains active.
+- Select a different number and tap the same cell.
+- Confirm both marks are now visible together.
+- Tap the same cell again with the second number still selected.
+- Confirm that mark toggles off while the first mark remains.
 
 ## Erase
 

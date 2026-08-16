@@ -60,7 +60,7 @@ Kindle Sudoku is designed to reduce unnecessary taps on E-Ink hardware.
 
 ### Pencil Marks
 
-The **Pencil** mode allows a single small pencil-style mark per cell. Pencil marks are drawn smaller and lighter than final entries so they remain visually distinct from confirmed answers.
+The **Pencil** mode allows multiple candidate marks per cell. Selecting a number and tapping a cell toggles that candidate on or off; marks are laid out in a small grid matching the puzzle's box shape and are drawn smaller and lighter than final entries so they remain visually distinct from confirmed answers.
 
 ### Mistake Detection
 

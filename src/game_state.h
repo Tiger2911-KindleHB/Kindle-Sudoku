@@ -19,7 +19,7 @@ struct GameState {
     std::vector<int> solution;
     std::vector<int> givens;
     std::vector<int> entries;
-    std::vector<int> pencils;
+    std::vector<int> pencils; // Bitmask per cell; bit (n - 1) set means digit n is marked.
     std::vector<bool> incorrect;
 
     EntryMode mode = EntryMode::Normal;
@@ -35,6 +35,8 @@ struct GameState {
     bool is_given(int index) const;
     int visible_value(int index) const;
     bool is_correct_visible_value(int index) const;
+    bool has_pencil_mark(int index, int number) const;
+    void toggle_pencil_mark(int index, int number);
     void refresh_incorrect_flags();
     int correct_count_for_number(int number) const;
     bool number_is_complete(int number) const;
